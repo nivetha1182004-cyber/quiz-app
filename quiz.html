@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Computer Science Quiz</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .quiz-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 30px;
+            position: relative;
+        }
+        
+        .quiz-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .quiz-title {
+            color: #1a2a6c;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .quiz-progress {
+            background: #e0e0e0;
+            height: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .progress-bar {
+            background: linear-gradient(90deg, #1a2a6c, #b21f1f);
+            height: 100%;
+            border-radius: 5px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .question-container {
+            margin-bottom: 30px;
+        }
+        
+        .question {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        
+        .option {
+            background: #f5f5f5;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+        }
+        
+        .option:hover {
+            background: #e9e9e9;
+            transform: translateY(-3px);
+        }
+        
+        .option.selected {
+            background: #1a2a6c;
+            color: white;
+            border-color: #1a2a6c;
+        }
+        
+        .option.correct {
+            background: #4caf50;
+            color: white;
+            border-color: #4caf50;
+        }
+        
+        .option.incorrect {
+            background: #f44336;
+            color: white;
+            border-color: #f44336;
+        }
+        
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background: #f0f8ff;
+            border-left: 5px solid #1a2a6c;
+            display: none;
+        }
+        
+        .feedback-title {
+            font-weight: bold;
+            color: #1a2a6c;
+            margin-bottom: 5px;
+        }
+        
+        .feedback-text {
+            color: #555;
+        }
+        
+        .quiz-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            background: linear-gradient(90deg, #1a2a6c, #b21f1f);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .quiz-results {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .results-title {
+            font-size: 2rem;
+            color: #1a2a6c;
+            margin-bottom: 20px;
+        }
+        
+        .results-score {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #b21f1f;
+            margin-bottom: 20px;
+        }
+        
+        .results-message {
+            font-size: 1.3rem;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        
+        .question-counter {
+            text-align: right;
+            color: #666;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+        
+        @media (max-width: 600px) {
+            .quiz-title {
+                font-size: 2rem;
+            }
+            
+            .question {
+                font-size: 1.2rem;
+            }
+            
+            .options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <div class="quiz-header">
+            <h1 class="quiz-title">Computer Science Quiz</h1>
+            <div class="quiz-progress">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+        </div>
+        
+        <div id="quiz-content">
+            <div class="question-counter" id="question-counter">Question 1 of 10</div>
+            <div class="question-container">
+                <div class="question" id="question-text"></div>
+                <div class="options" id="options-container"></div>
+            </div>
+            
+            <div class="feedback" id="feedback">
+                <div class="feedback-title">Explanation:</div>
+                <div class="feedback-text" id="feedback-text"></div>
+            </div>
+            
+            <div class="quiz-controls">
+                <button class="btn" id="prev-btn" disabled>Previous</button>
+                <button class="btn" id="next-btn" disabled>Next</button>
+            </div>
+        </div>
+        
+        <div class="quiz-results" id="quiz-results">
+            <h2 class="results-title">Quiz Completed!</h2>
+            <div class="results-score" id="results-score"></div>
+            <div class="results-message" id="results-message"></div>
+            <button class="btn" id="restart-btn">Restart Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Quiz data
+            const quizData = [
+                {
+                    question: "What does 'time complexity' measure in algorithm analysis?",
+                    options: [
+                        "A) The amount of memory an algorithm uses",
+                        "B) The number of lines of code in an algorithm",
+                        "C) The growth rate of an algorithm's runtime relative to input size",
+                        "D) The speed of the processor executing the algorithm"
+                    ],
+                    correctAnswer: "C",
+                    explanation: "Time complexity quantifies how an algorithm's runtime scales with input size (e.g., O(n), O(log n)), not hardware or code length."
+                },
+                {
+                    question: "Which data structure uses LIFO (Last-In-First-Out) ordering?",
+                    options: [
+                        "A) Queue",
+                        "B) Stack",
+                        "C) Linked List",
+                        "D) Binary Tree"
+                    ],
+                    correctAnswer: "B",
+                    explanation: "Stacks process elements in reverse order of insertion (e.g., undo operations in text editors)."
+                },
+                {
+                    question: "What is the primary advantage of a hash table?",
+                    options: [
+                        "A) Guaranteed O(1) time complexity for all operations",
+                        "B) Preserves insertion order of elements",
+                        "C) Efficient average-case O(1) lookups, insertions, and deletions",
+                        "D) Automatically sorts data"
+                    ],
+                    correctAnswer: "C",
+                    explanation: "Hash tables use key-value pairs and hashing for near-constant-time operations on average, though collisions can affect performance."
+                },
+                {
+                    question: "Which sorting algorithm has an average-case time complexity of O(n log n)?",
+                    options: [
+                        "A) Bubble Sort",
+                        "B) Insertion Sort",
+                        "C) Merge Sort",
+                        "D) Selection Sort"
+                    ],
+                    correctAnswer: "C",
+                    explanation: "Merge Sort divides data recursively and merges sorted sublists, achieving O(n log n) efficiency. Bubble/Insertion/Selection Sorts are O(n²)."
+                },
+                {
+                    question: "What is recursion in programming?",
+                    options: [
+                        "A) Looping through an array",
+                        "B) A function calling itself to solve smaller subproblems",
+                        "C) Using global variables",
+                        "D) Debugging code step-by-step"
+                    ],
+                    correctAnswer: "B",
+                    explanation: "Recursion breaks problems into smaller instances (e.g., factorial calculation), requiring a base case to terminate."
+                },
+                {
+                    question: "What does a binary search tree (BST) ensure?",
+                    options: [
+                        "A) All nodes have equal left and right subtrees",
+                        "B) Left child values ≤ parent ≤ right child values",
+                        "C) Nodes are stored in insertion order",
+                        "D) The tree is always balanced"
+                    ],
+                    correctAnswer: "B",
+                    explanation: "BSTs organize data so left descendants are ≤ parent and right descendants are ≥ parent, enabling efficient searches."
+                },
+                {
+                    question: "What is the purpose of an abstract data type (ADT)?",
+                    options: [
+                        "A) To define hardware specifications",
+                        "B) To specify data operations without implementation details",
+                        "C) To optimize memory usage",
+                        "D) To enforce syntax rules"
+                    ],
+                    correctAnswer: "B",
+                    explanation: "ADTs (e.g., Stack, Queue) describe behavior (like push/pop) independently of how they’re implemented (e.g., using arrays or linked lists)."
+                },
+                {
+                    question: "Which of the following is NOT a characteristic of object-oriented programming (OOP)?",
+                    options: [
+                        "A) Encapsulation",
+                        "B) Inheritance",
+                        "C) Polymorphism",
+                        "D) Procedural abstraction"
+                    ],
+                    correctAnswer: "D",
+                    explanation: "OOP pillars are encapsulation, inheritance, and polymorphism. Procedural abstraction relates to functional programming."
+                },
+                {
+                    question: "What is the space complexity of an algorithm?",
+                    options: [
+                        "A) The time taken to execute the algorithm",
+                        "B) The amount of memory required relative to input size",
+                        "C) The number of variables used",
+                        "D) The algorithm’s readability"
+                    ],
+                    correctAnswer: "B",
+                    explanation: "Space complexity measures memory usage (e.g., O(1) for fixed memory, O(n) for input-dependent memory)."
+                },
+                {
+                    question: "In a queue, which operation removes an element?",
+                    options: [
+                        "A) Push",
+                        "B) Pop",
+                        "C) Enqueue",
+                        "D) Dequeue"
+                    ],
+                    correctAnswer: "D",
+                    explanation: "Queues use FIFO (First-In-First-Out): `enqueue` adds elements, `dequeue` removes the oldest element. `Push`/`pop` are stack operations."
+                }
+            ];
+            
+            // Quiz state
+            let currentQuestion = 0;
+            let score = 0;
+            let userAnswers = [];
+            
+            // DOM elements
+            const questionText = document.getElementById('question-text');
+            const optionsContainer = document.getElementById('options-container');
+            const feedback = document.getElementById('feedback');
+            const feedbackText = document.getElementById('feedback-text');
+            const nextBtn = document.getElementById('next-btn');
+            const prevBtn = document.getElementById('prev-btn');
+            const progressBar = document.getElementById('progress-bar');
+            const questionCounter = document.getElementById('question-counter');
+            const quizContent = document.getElementById('quiz-content');
+            const quizResults = document.getElementById('quiz-results');
+            const resultsScore = document.getElementById('results-score');
+            const resultsMessage = document.getElementById('results-message');
+            const restartBtn = document.getElementById('restart-btn');
+            
+            // Initialize quiz
+            function initQuiz() {
+                currentQuestion = 0;
+                score = 0;
+                userAnswers = [];
+                quizContent.style.display = 'block';
+                quizResults.style.display = 'none';
+                showQuestion();
+                updateProgress();
+            }
+            
+            // Display current question
+            function showQuestion() {
+                const question = quizData[currentQuestion];
+                questionText.textContent = question.question;
+                optionsContainer.innerHTML = '';
+                feedback.style.display = 'none';
+                nextBtn.disabled = true;
+                
+                // Update question counter
+                questionCounter.textContent = `Question ${currentQuestion + 1} of ${quizData.length}`;
+                
+                // Create option elements
+                question.options.forEach((option, index) => {
+                    const optionElement = document.createElement('div');
+                    optionElement.classList.add('option');
+                    optionElement.textContent = option;
+                    optionElement.dataset.index = index;
+                    
+                    // Add click event
+                    optionElement.addEventListener('click', function() {
+                        selectOption(index);
+                    });
+                    
+                    optionsContainer.appendChild(optionElement);
+                });
+                
+                // Update navigation buttons
+                prevBtn.disabled = currentQuestion === 0;
+                if (currentQuestion === quizData.length - 1) {
+                    nextBtn.textContent = 'Finish';
+                } else {
+                    nextBtn.textContent = 'Next';
+                }
+            }
+            
+            // Handle option selection
+            function selectOption(index) {
+                const options = document.querySelectorAll('.option');
+                const question = quizData[currentQuestion];
+                
+                // Remove previous selections
+                options.forEach(option => {
+                    option.classList.remove('selected');
+                });
+                
+                // Mark selected option
+                options[index].classList.add('selected');
+                
+                // Store user answer
+                userAnswers[currentQuestion] = index;
+                
+                // Show feedback
+                showFeedback(index);
+                
+                // Enable next button
+                nextBtn.disabled = false;
+            }
+            
+            // Show feedback for selected answer
+            function showFeedback(selectedIndex) {
+                const question = quizData[currentQuestion];
+                const options = document.querySelectorAll('.option');
+                
+                // Show explanation
+                feedbackText.textContent = question.explanation;
+                feedback.style.display = 'block';
+                
+                // Mark correct and incorrect options
+                if (selectedIndex === parseInt(question.correctAnswer)) {
+                    options[selectedIndex].classList.add('correct');
+                    score++;
+                } else {
+                    options[selectedIndex].classList.add('incorrect');
+                    options[parseInt(question.correctAnswer)].classList.add('correct');
+                }
+            }
+            
+            // Update progress bar
+            function updateProgress() {
+                const progress = ((currentQuestion + 1) / quizData.length) * 100;
+                progressBar.style.width = `${progress}%`;
+            }
+            
+            // Show next question or results
+            function nextQuestion() {
+                if (currentQuestion < quizData.length - 1) {
+                    currentQuestion++;
+                    showQuestion();
+                    updateProgress();
+                } else {
+                    showResults();
+                }
+            }
+            
+            // Show previous question
+            function prevQuestion() {
+                if (currentQuestion > 0) {
+                    currentQuestion--;
+                    showQuestion();
+                    updateProgress();
+                    
+                    // Restore previous answer if exists
+                    if (userAnswers[currentQuestion] !== undefined) {
+                        const options = document.querySelectorAll('.option');
+                        options[userAnswers[currentQuestion]].classList.add('selected');
+                        showFeedback(userAnswers[currentQuestion]);
+                        nextBtn.disabled = false;
+                    }
+                }
+            }
+            
+            // Show quiz results
+            function showResults() {
+                quizContent.style.display = 'none';
+                quizResults.style.display = 'block';
+                
+                // Calculate percentage
+                const percentage = Math.round((score / quizData.length) * 100);
+                resultsScore.textContent = `${score}/${quizData.length} (${percentage}%)`;
+                
+                // Set message based on score
+                if (percentage >= 80) {
+                    resultsMessage.textContent = "Excellent! You have a strong understanding of computer science fundamentals.";
+                } else if (percentage >= 60) {
+                    resultsMessage.textContent = "Good job! You have a solid grasp of the basics, but there's room for improvement.";
+                } else {
+                    resultsMessage.textContent = "Keep studying! Review the explanations and try again to improve your score.";
+                }
+            }
+            
+            // Event listeners
+            nextBtn.addEventListener('click', nextQuestion);
+            prevBtn.addEventListener('click', prevQuestion);
+            restartBtn.addEventListener('click', initQuiz);
+            
+            // Initialize quiz on load
+            initQuiz();
+        });
+    </script>
+</body>
+</html>
